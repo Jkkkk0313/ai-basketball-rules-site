@@ -1,0 +1,86 @@
+"""Short, classroom-friendly checks based on the local rule summaries."""
+
+QUESTIONS = [
+    {
+        "id": "q1",
+        "rule_id": "traveling",
+        "question": "判断持球走步时，最先需要确认什么？",
+        "options": ["球员号码", "球员何时控制住球及中枢脚", "观众是否喊了走步", "进攻计时器颜色"],
+        "answer_index": 1,
+        "explanation": "接球或结束运球的时机，以及中枢脚的建立和移动，都会影响走步判断。",
+    },
+    {
+        "id": "q2",
+        "rule_id": "illegal_dribble",
+        "question": "球员结束运球并双手抱球后，又开始拍球，通常需要检查哪项？",
+        "options": ["两次运球", "8 秒违例", "球出界", "干扰球"],
+        "answer_index": 0,
+        "explanation": "控制球并结束第一次运球后再次开始运球，通常属于非法运球。",
+    },
+    {
+        "id": "q3",
+        "rule_id": "three_seconds",
+        "question": "三秒规则判断中，下列哪组信息最重要？",
+        "options": ["球队是否前场控球、球员是否在限制区及停留时间", "球衣颜色", "比分差距", "替补席人数"],
+        "answer_index": 0,
+        "explanation": "三秒判断涉及前场活球控制、限制区位置与时间。",
+    },
+    {
+        "id": "q4",
+        "rule_id": "eight_seconds",
+        "question": "8 秒违例主要要求球队在什么时间内完成哪项动作？",
+        "options": ["24 秒内投篮", "8 秒内使球合法进入前场", "5 秒内完成换人", "3 秒内完成罚球"],
+        "answer_index": 1,
+        "explanation": "球队在后场控制活球后，需要在 8 秒内使球进入前场。",
+    },
+    {
+        "id": "q5",
+        "rule_id": "shot_clock",
+        "question": "判断 24 秒进攻计时是否完成，除了看投篮是否出手，还要关注什么？",
+        "options": ["投篮队员是否微笑", "球是否触及篮圈或进入球篮等要求", "球馆灯光", "犯规队员的号码"],
+        "answer_index": 1,
+        "explanation": "进攻计时的完成要求涉及球及时离手并符合规则对投篮结果的要求。",
+    },
+    {
+        "id": "q6",
+        "rule_id": "backcourt",
+        "question": "判断球回后场时，哪项最关键？",
+        "options": ["前场控制是否已经建立，以及之后谁先触球", "球是否是橙色", "球员身高", "现场是否有记分牌"],
+        "answer_index": 0,
+        "explanation": "球回后场判断依赖前场控制状态、球的位置和谁先触球。",
+    },
+    {
+        "id": "q7",
+        "rule_id": "goaltending",
+        "question": "为什么不能把所有封盖都判成干扰球？",
+        "options": ["因为封盖只允许后卫", "要看投篮球阶段、位置及球是否触及篮圈", "因为投篮永远不能被碰", "因为只有教练可以判"],
+        "answer_index": 1,
+        "explanation": "干扰球要件与球的位置、飞行阶段和篮圈状态有关。",
+    },
+    {
+        "id": "q8",
+        "rule_id": "technical_foul",
+        "question": "FIBA 2026 对技术犯规作了什么分类调整？",
+        "options": ["取消所有技术犯规", "区分计入和不计入比赛取消资格累计的类别", "把所有技术犯规改成个人犯规", "只允许教练领到技术犯规"],
+        "answer_index": 1,
+        "explanation": "FIBA 官方 2026 规则变更将技术犯规分为两类，累计方式不同。",
+    },
+    {
+        "id": "q9",
+        "rule_id": "disruptive_foul",
+        "question": "FIBA 2026 用哪两个类别取代旧版 Unsportsmanlike Foul 概念？",
+        "options": ["Disruptive Foul 与 Flagrant Foul", "Personal Foul 与 Double Foul", "Technical Foul 与 Out-of-bounds", "Traveling 与 Illegal Dribble"],
+        "answer_index": 0,
+        "explanation": "官方变更说明列出 Disruptive Foul 与 Flagrant Foul 两个类别。",
+    },
+    {
+        "id": "q10",
+        "rule_id": "personal_foul",
+        "question": "判断个人犯规时，哪种做法更可靠？",
+        "options": ["看到接触就立刻判犯规", "结合合法防守位置、接触方向和对比赛的影响", "只看球员是否摔倒", "只看观众反应"],
+        "answer_index": 1,
+        "explanation": "身体接触本身不自动等于犯规，必须结合动作和规则要件。",
+    },
+]
+
+
