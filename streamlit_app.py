@@ -5,6 +5,7 @@ from datetime import datetime
 
 import streamlit as st
 
+from api_client import ApiRequestError, chat_completion, normalize_endpoint
 from core import analyze_scenario, score_answers, search_rules
 from quiz_data import QUESTIONS
 from rules_data import CATEGORIES, RULES
@@ -118,6 +119,7 @@ def init_state() -> None:
         "quiz_saved": False,
         "learning_history": [],
         "scenario_result": None,
+        "scenario_ai_answer": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -173,8 +175,9 @@ def render_home() -> None:
     st.markdown('<div class="eyebrow">COURTSIDE LEARNING · FIBA 2026</div>', unsafe_allow_html=True)
     st.title("篮球规则学习助手")
     st.markdown('<p class="lead">查规则、拆场景、做练习。用清晰的步骤理解比赛中的判罚线索。</p>', unsafe_allow_html=True)
+    api_badge = "API 已配置" if st.session_state.get("api_config") else "可填写 API"
     st.markdown(
-        '<div class="badge-row"><span class="badge">内置规则库</span><span class="badge">免 API</span><span class="badge">手机与电脑可用</span></div>',
+        f'<div class="badge-row"><span class="badge">内置规则库</span><span class="badge">{api_badge}</span><span class="badge">手机与电脑可用</span></div>',
         unsafe_allow_html=True,
     )
     st.info("适合课堂学习和快速复习。关键词匹配只提供规则线索，不会自动作出正式裁判结论。", icon="🏀")
@@ -184,6 +187,7 @@ def render_home() -> None:
         ("场景分析", "描述比赛过程，查看可能相关的规则线索和待核对信息。"),
         ("知识挑战", f"完成 {len(QUESTIONS)} 道选择题，逐题查看解析。"),
         ("学习记录", "查看本次浏览器会话里的练习次数和错题方向。"),
+        ("API 设置", "填写兼容接口地址、模型名和密钥，开启 AI 场景解读。"),
     ]:
         with st.container(border=True):
             st.markdown(f"#### {title}")
@@ -213,24 +217,69 @@ def render_rule_lookup() -> None:
 
 def render_scenario() -> None:
     st.title("场景分析")
-    st.write("按发生顺序描述比赛过程，系统会检索相关规则并提示需要补充的事实。")
+    st.write("按发生顺序描述比赛过程，系统会检索相关规则；配置 API 后还可生成 AI 学习解读。")
     description = st.text_area(
         "比赛中发生了什么？",
         placeholder="例如：进攻队员在前场控球，传球后球落到本队后场，随后由本队队员先触到球。",
         height=135,
         key="scenario_text",
     )
-    if st.button("查找规则线索", type="primary", key="analyze_scenario"):
+    if st.button("分析比赛场景", type="primary", key="analyze_scenario"):
         if not description.strip():
             st.session_state["scenario_result"] = None
+            st.session_state["scenario_ai_answer"] = None
             st.warning("先写下比赛动作或规则关键词。")
         else:
-            st.session_state["scenario_result"] = analyze_scenario(description, RULES)
+            result = analyze_scenario(description, RULES)
+            st.session_state["scenario_result"] = result
+            st.session_state["scenario_ai_answer"] = None
+            api_config = st.session_state.get("api_config")
+            if api_config:
+                rules_context = []
+                for rule in result["matches"][:5]:
+                    checkpoints = "；".join(rule.get("checkpoints", []))
+                    rules_context.append(
+                        f"{rule['title']}（{rule['article']}）\n摘要：{rule['summary']}\n核对点：{checkpoints}"
+                    )
+                context = "\n\n".join(rules_context) if rules_context else "本地规则库没有找到明确匹配项。"
+                messages = [
+                    {
+                        "role": "system",
+                        "content": (
+                            "你是篮球规则学习助手。请用中文分析用户描述的比赛场景。"
+                            "优先依据给定的规则摘要，不要编造条文，也不要把分析说成正式裁判判罚。"
+                            "如果事实不足，明确说明还需补充什么。请分为：相关规则、判断思路、还需核对。"
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": f"比赛描述：\n{description.strip()}\n\n本地规则线索：\n{context}",
+                    },
+                ]
+                try:
+                    with st.spinner("正在请求你配置的 API…"):
+                        st.session_state["scenario_ai_answer"] = chat_completion(
+                            base_url=api_config["base_url"],
+                            api_key=api_config["api_key"],
+                            model=api_config["model"],
+                            messages=messages,
+                        )
+                except ApiRequestError as exc:
+                    st.session_state["scenario_ai_answer"] = f"API_ERROR:{exc}"
 
     result = st.session_state.get("scenario_result")
     if result:
         st.markdown("### 分析结果")
         st.info(result["summary"])
+        ai_answer = st.session_state.get("scenario_ai_answer")
+        if ai_answer and ai_answer.startswith("API_ERROR:"):
+            st.error(ai_answer.removeprefix("API_ERROR:"))
+            st.caption("以下本地规则线索仍可用于学习；也可以到“API 设置”检查参数。")
+        elif ai_answer:
+            st.markdown("### AI 学习解读")
+            st.markdown(ai_answer)
+        elif not st.session_state.get("api_config"):
+            st.caption("当前显示本地规则线索。前往“API 设置”填写接口信息后，可启用 AI 场景解读。")
         if result["matches"]:
             for rule in result["matches"]:
                 render_rule(rule)
@@ -238,6 +287,101 @@ def render_scenario() -> None:
         for question in result["next_questions"]:
             st.markdown(f"- {question}")
         st.warning("该结果用于学习参考。复杂情形请对照正式规则文本和完整比赛事实。", icon="⚠️")
+
+
+def save_api_configuration() -> None:
+    base_url = str(st.session_state.get("api_base_url_input", "")).strip()
+    model = str(st.session_state.get("api_model_input", "")).strip()
+    api_key = str(st.session_state.get("api_key_input", "")).strip()
+    current_config = st.session_state.get("api_config", {})
+    try:
+        normalize_endpoint(base_url)
+        if not model:
+            raise ApiRequestError("请填写模型 ID 或推理接入点 ID。")
+        resolved_key = api_key or current_config.get("api_key", "")
+        if not resolved_key:
+            raise ApiRequestError("请填写 API 密钥。")
+        st.session_state["api_config"] = {
+            "base_url": base_url.rstrip("/"),
+            "model": model,
+            "api_key": resolved_key,
+        }
+        st.session_state["api_settings_notice"] = ("success", "配置已保存在当前会话。密钥不会写入公共仓库。")
+    except ApiRequestError as exc:
+        st.session_state["api_settings_notice"] = ("error", str(exc))
+    finally:
+        # Do not leave the typed key in the password widget after saving.
+        st.session_state["api_key_input"] = ""
+
+
+def render_api_settings() -> None:
+    st.title("API 设置")
+    st.write("填写 OpenAI Chat Completions 兼容服务的地址、模型名称和 API 密钥。")
+    st.info(
+        "密钥只保存在当前访问会话的运行内存中，不写入 GitHub、config.json 或共享文件。"
+        "提交比赛场景分析时，场景文字和匹配到的规则摘要会发送给你填写的 API 服务商。"
+    )
+    current_config = st.session_state.get("api_config", {})
+    if current_config:
+        st.success(f"当前会话已配置：{current_config['model']} · {current_config['base_url']}")
+    else:
+        st.caption("目前未配置 API；规则查询和练习仍可使用本地功能。")
+
+    with st.form("api_configuration_form"):
+        st.text_input(
+            "API 基础地址",
+            value=current_config.get("base_url", "https://ark.cn-beijing.volces.com/api/v3"),
+            key="api_base_url_input",
+            help="已按火山方舟预填北京地域地址。使用其他 OpenAI 兼容服务时，可替换为服务商给出的 HTTPS 地址。",
+        )
+        st.text_input(
+            "模型 ID / 推理接入点 ID",
+            value=current_config.get("model", ""),
+            key="api_model_input",
+            placeholder="填写服务商控制台提供的模型 ID",
+            help="火山方舟中填已开通模型的 Model ID；使用自定义推理接入点时填 Endpoint ID。",
+        )
+        st.text_input(
+            "API 密钥",
+            value="",
+            key="api_key_input",
+            type="password",
+            placeholder="在这里粘贴密钥，不要发到聊天里",
+            help="出于安全考虑，保存后不会重新显示。若更换密钥，请再次填写并保存。",
+        )
+        st.form_submit_button("保存到本次会话", type="primary", on_click=save_api_configuration)
+
+    notice = st.session_state.get("api_settings_notice")
+    if notice:
+        if notice[0] == "success":
+            st.success(notice[1])
+        else:
+            st.error(notice[1])
+
+    active_config = st.session_state.get("api_config")
+    if active_config:
+        if st.button("测试 API 连接", key="test_api_connection"):
+            try:
+                with st.spinner("正在发送一条简短的连接测试请求…"):
+                    answer = chat_completion(
+                        base_url=active_config["base_url"],
+                        api_key=active_config["api_key"],
+                        model=active_config["model"],
+                        messages=[{"role": "user", "content": "请只回复：连接成功。"}],
+                        max_tokens=24,
+                    )
+                st.success(f"API 已响应：{answer[:120]}")
+            except ApiRequestError as exc:
+                st.error(str(exc))
+        st.caption("连接测试会调用一次模型，可能产生少量 API 费用。")
+        if st.button("清除本次会话的 API 设置", key="clear_api_settings"):
+            st.session_state.pop("api_config", None)
+            st.session_state.pop("api_settings_notice", None)
+            st.session_state.pop("api_key_input", None)
+            st.rerun()
+
+    st.caption("火山方舟模型 API 与 OpenAI Chat Completions 兼容。API Key 管理表格中的名称和资源 ID 不是 API 密钥；请使用创建密钥时提供的完整 Key。")
+    st.caption("安全限制：只接受 HTTPS 的公网 API 地址，并且不会跟随服务端重定向。")
 
 
 def render_quiz() -> None:
@@ -346,7 +490,7 @@ init_state()
 st.markdown('<div class="eyebrow">AI BASKETBALL RULES · STUDY EDITION</div>', unsafe_allow_html=True)
 page = st.selectbox(
     "功能导航",
-    ["首页", "规则查询", "场景分析", "知识挑战", "学习记录"],
+    ["首页", "规则查询", "场景分析", "知识挑战", "学习记录", "API 设置"],
     key="page",
     label_visibility="collapsed",
 )
@@ -358,6 +502,8 @@ elif page == "规则查询":
     render_rule_lookup()
 elif page == "场景分析":
     render_scenario()
+elif page == "API 设置":
+    render_api_settings()
 elif page == "知识挑战":
     render_quiz()
 else:
@@ -370,7 +516,7 @@ st.markdown(
     规则内容为课堂学习摘要，不代替 FIBA 正式规则、官方解释或裁判判断。<br>
     <a href="https://about.fiba.basketball/en/services/resource-hub/downloads" target="_blank">FIBA 官方规则下载</a>　·　
     <a href="https://about.fiba.basketball/en/news/fiba-official-basketball-rules-2026-to-take-effect-october-1" target="_blank">FIBA 2026 规则变更说明</a><br>
-    本应用不连接大模型 API；规则查询和场景分析使用内置规则库与关键词匹配。
+    未配置 API 时使用内置规则库；配置后，场景分析会向所填服务商发送场景文字和相关规则摘要。API 密钥只保存在当前会话内存中。
     </div>
     """,
     unsafe_allow_html=True,
