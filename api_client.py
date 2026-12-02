@@ -128,6 +128,8 @@ def chat_completion(
         raise ApiRequestError("API 请求超时，请稍后重试。") from exc
     except ssl.SSLError as exc:
         raise ApiRequestError("无法验证 API 服务的 HTTPS 证书。") from exc
+    except http.client.HTTPException as exc:
+        raise ApiRequestError("API 服务连接中断，请检查接口地址后重试。") from exc
     except OSError as exc:
         raise ApiRequestError("无法连接 API 服务，请检查地址或稍后重试。") from exc
     finally:
