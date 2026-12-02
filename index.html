@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 篮球规则解释助手</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="eyebrow">Court-side learning · FIBA 2026</div>
+        <h1 class="hero-title">AI 篮球规则<br />解释助手</h1>
+        <p class="hero-sub">查规则、拆场景、做练习。把复杂判罚问题拆成更容易理解的步骤。</p>
+        <span class="local-badge">内置规则库 · AI 规则解答 · 中文课堂版</span>
+        <p class="disclaimer-top">简化规则用于课堂学习，不代替正式规则文本、裁判培训或比赛中的裁判判罚。</p>
+      </header>
+
+      <nav class="tab-bar">
+        <button class="tab-btn" data-tab="rule-lookup">规则查询</button>
+        <button class="tab-btn" data-tab="scenario">场景分析</button>
+        <button class="tab-btn" data-tab="ai-assistant">AI 规则解答</button>
+        <button class="tab-btn" data-tab="quiz">知识挑战</button>
+        <button class="tab-btn" data-tab="progress">学习记录</button>
+      </nav>
+
+      <main>
+        <!-- 规则查询 -->
+        <section id="rule-lookup">
+          <div class="panel">
+            <label for="rule-query">篮球问题</label>
+            <input
+              type="text"
+              id="rule-query"
+              placeholder="例如：停球后又开始拍球算什么？"
+            />
+            <label for="rule-category">规则类别</label>
+            <select id="rule-category"></select>
+            <button class="btn" id="rule-search-btn">查询规则</button>
+          </div>
+          <div id="rule-list"></div>
+          <div id="rule-detail"></div>
+        </section>
+
+        <!-- 场景分析 -->
+        <section id="scenario">
+          <div class="panel">
+            <label for="scenario-input">比赛发生了什么？</label>
+            <textarea
+              id="scenario-input"
+              placeholder="例如：球员过中线后把球传回后场，队友先碰到球并接着运球。"
+            ></textarea>
+            <button class="btn" id="scenario-btn">分析场景</button>
+          </div>
+          <div id="scenario-out">
+            <div class="panel">
+              <p class="note">可试试这些例子：</p>
+              <ul class="check-list">
+                <li>运球后停住，双手拿球又继续运球。</li>
+                <li>进攻队员在后场控制球，计时接近 8 秒。</li>
+                <li>投篮下落时，防守队员在篮圈上方碰到球。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI 规则解答 -->
+        <section id="ai-assistant">
+          <div class="panel">
+            <details>
+              <summary>接入设置（密钥只保存在本机浏览器，不写入服务器）</summary>
+              <div class="row">
+                <div>
+                  <label for="ai-base-url">接入点 base_url</label>
+                  <input type="text" id="ai-base-url" />
+                  <label for="ai-model">模型 model</label>
+                  <input type="text" id="ai-model" />
+                </div>
+                <div>
+                  <label for="ai-temperature">温度 temperature</label>
+                  <input type="text" id="ai-temperature" />
+                  <label for="ai-timeout">超时（秒）</label>
+                  <input type="text" id="ai-timeout" />
+                </div>
+              </div>
+              <label for="ai-key">API 密钥（留空则不修改已保存的密钥）</label>
+              <input type="text" id="ai-key" placeholder="填入 OpenAI 兼容接口密钥" />
+              <button class="btn secondary" id="ai-save-settings">保存设置</button>
+              <p class="caption" id="ai-settings-msg"></p>
+            </details>
+            <label for="ai-question">描述你遇到的规则问题或比赛场景</label>
+            <textarea
+              id="ai-question"
+              placeholder="例如：球员运球过了中线后，把球传回后场，队友先碰到球并继续运球，这算不算回场违例？"
+            ></textarea>
+            <button class="btn" id="ai-btn">让 AI 解答</button>
+          </div>
+          <div id="ai-out"></div>
+        </section>
+
+        <!-- 知识挑战 -->
+        <section id="quiz">
+          <div id="quiz-out"></div>
+        </section>
+
+        <!-- 学习记录 -->
+        <section id="progress">
+          <div id="progress-out"></div>
+        </section>
+      </main>
+
+      <footer class="caption">
+        <p>
+          官方资料：
+          <a href="https://about.fiba.basketball/en/services/resource-hub/downloads" style="color:#ffd18e">FIBA 规则下载页面</a>
+          ·
+          <a href="https://about.fiba.basketball/en/news/fiba-official-basketball-rules-2026-to-take-effect-october-1" style="color:#ffd18e">2026 规则变更说明</a>
+        </p>
+        <p>模型生成内容仅供课堂学习参考，不替代 FIBA 正式规则、官方解释或比赛中的裁判判罚。</p>
+      </footer>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

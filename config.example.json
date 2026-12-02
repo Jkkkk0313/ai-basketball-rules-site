@@ -1,0 +1,8 @@
+{
+  "_说明": "OpenAI 兼容接口配置模板。真实密钥不要写进作业压缩包；在网页“接入设置”里填写，或由后端通过环境变量注入。",
+  "api_key": "",
+  "base_url": "https://api.openai.com/v1",
+  "model": "gpt-4o-mini",
+  "temperature": 0.3,
+  "timeout_seconds": 30
+}
