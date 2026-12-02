@@ -222,6 +222,7 @@ def render_scenario() -> None:
         "比赛中发生了什么？",
         placeholder="例如：进攻队员在前场控球，传球后球落到本队后场，随后由本队队员先触到球。",
         height=135,
+        max_chars=4000,
         key="scenario_text",
     )
     if st.button("分析比赛场景", type="primary", key="analyze_scenario"):
@@ -307,18 +308,16 @@ def save_api_configuration() -> None:
             "api_key": resolved_key,
         }
         st.session_state["api_settings_notice"] = ("success", "配置已保存在当前会话。密钥不会写入公共仓库。")
+        st.session_state["api_key_input"] = ""
     except ApiRequestError as exc:
         st.session_state["api_settings_notice"] = ("error", str(exc))
-    finally:
-        # Do not leave the typed key in the password widget after saving.
-        st.session_state["api_key_input"] = ""
 
 
 def render_api_settings() -> None:
     st.title("API 设置")
     st.write("填写 OpenAI Chat Completions 兼容服务的地址、模型名称和 API 密钥。")
     st.info(
-        "密钥只保存在当前访问会话的运行内存中，不写入 GitHub、config.json 或共享文件。"
+        "密钥会通过 HTTPS 发送到本网站的托管服务器，用于当前会话的 API 请求；不会写入 GitHub、config.json 或共享文件。"
         "提交比赛场景分析时，场景文字和匹配到的规则摘要会发送给你填写的 API 服务商。"
     )
     current_config = st.session_state.get("api_config", {})
@@ -373,7 +372,7 @@ def render_api_settings() -> None:
                 st.success(f"API 已响应：{answer[:120]}")
             except ApiRequestError as exc:
                 st.error(str(exc))
-        st.caption("连接测试会调用一次模型，可能产生少量 API 费用。")
+        st.caption("每次 AI 场景分析都会调用模型；连接测试也会发送一次简短请求，都可能产生 API 费用。")
         if st.button("清除本次会话的 API 设置", key="clear_api_settings"):
             st.session_state.pop("api_config", None)
             st.session_state.pop("api_settings_notice", None)
