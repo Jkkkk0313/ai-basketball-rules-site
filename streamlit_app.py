@@ -381,6 +381,7 @@ def render_api_settings() -> None:
             st.rerun()
 
     st.caption("火山方舟模型 API 与 OpenAI Chat Completions 兼容。API Key 管理表格中的名称和资源 ID 不是 API 密钥；请使用创建密钥时提供的完整 Key。")
+    st.caption("如果之前创建过密钥但没有保存完整 Key，请在方舟控制台新建一个密钥，再把完整值直接粘贴到这里。不要发在聊天或截图里。")
     st.caption("安全限制：只接受 HTTPS 的公网 API 地址，并且不会跟随服务端重定向。")
 
 
