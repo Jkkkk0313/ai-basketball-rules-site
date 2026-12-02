@@ -316,6 +316,10 @@ def save_api_configuration() -> None:
 def render_api_settings() -> None:
     st.title("API 设置")
     st.write("填写 OpenAI Chat Completions 兼容服务的地址、模型名称和 API 密钥。")
+    st.caption(
+        "火山方舟填写提示：模型栏填 Model ID 或 Endpoint ID；密钥栏粘贴完整 API Key。"
+        "控制台列表中的密钥名称或资源 ID 不是密钥正文。"
+    )
     st.info(
         "密钥会通过 HTTPS 发送到本网站的托管服务器，用于当前会话的 API 请求；不会写入 GitHub、config.json 或共享文件。"
         "提交比赛场景分析时，场景文字和匹配到的规则摘要会发送给你填写的 API 服务商。"
