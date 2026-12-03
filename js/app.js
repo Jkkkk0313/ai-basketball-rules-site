@@ -10,8 +10,8 @@
 
   const DEFAULT_SETTINGS = {
     api_key: "",
-    base_url: "https://api.openai.com/v1",
-    model: "gpt-4o-mini",
+    base_url: "https://ark.cn-beijing.volces.com/api/v3",
+    model: "doubao-seed-2-1-lite-260915",
     temperature: "0.3",
     timeout_seconds: "90",
   };
