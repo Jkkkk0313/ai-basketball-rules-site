@@ -30,6 +30,7 @@ python -m http.server 8000
 ## AI 接口配置
 
 - 接口为 OpenAI 兼容的 `/chat/completions`。
+- 默认对接火山方舟：`base_url` 为 `https://ark.cn-beijing.volces.com/api/v3`，`model` 为 `doubao-seed-2-1-lite-260915`；改用 OpenAI 时把 `base_url` 改为 `https://api.openai.com/v1`、`model` 填对应模型名。
 - 在「AI 规则解答」页签展开「接入设置」，填写 `base_url`、`model`、`API 密钥`，保存后只存在本机浏览器（localStorage），不会写入服务器或作业包。
 - `config.example.json` 是不含真实密钥的配置模板；真实密钥不随代码提交。
 - 未填写密钥时，AI 调用会被拦截并提示，页面不会报错崩溃。
