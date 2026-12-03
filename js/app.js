@@ -13,7 +13,7 @@
     base_url: "https://api.openai.com/v1",
     model: "gpt-4o-mini",
     temperature: "0.3",
-    timeout_seconds: "30",
+    timeout_seconds: "90",
   };
 
   // ---------- 通用工具 ----------
@@ -222,13 +222,13 @@
     const baseUrl = (settings.base_url || "").trim().replace(/\/$/, "");
     const model = (settings.model || "").trim();
     let temperature = 0.3;
-    let timeout = 30;
+    let timeout = 90;
     try {
       temperature = parseFloat(settings.temperature) || 0.3;
-      timeout = parseInt(settings.timeout_seconds, 10) || 30;
+      timeout = parseInt(settings.timeout_seconds, 10) || 90;
     } catch (e) {
       temperature = 0.3;
-      timeout = 30;
+      timeout = 90;
     }
 
     if (!apiKey) {

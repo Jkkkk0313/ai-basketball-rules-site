@@ -1,8 +1,8 @@
 {
-  "_说明": "OpenAI 兼容接口配置模板。真实密钥不要写进作业压缩包；在网页“接入设置”里填写，或由后端通过环境变量注入。",
+  "_说明": "OpenAI 兼容接口配置模板。真实密钥不要写进作业压缩包，在网页“接入设置”里填写并保存在本机浏览器。默认对接火山方舟；改用 OpenAI 时把 base_url 改为 https://api.openai.com/v1、model 填 gpt-4o-mini 等。",
   "api_key": "",
-  "base_url": "https://api.openai.com/v1",
-  "model": "gpt-4o-mini",
+  "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+  "model": "doubao-seed-2-1-lite-260915",
   "temperature": 0.3,
-  "timeout_seconds": 30
+  "timeout_seconds": 90
 }
